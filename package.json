@@ -9,8 +9,8 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tools/**/*.mjs\" vite.config.ts eslint.config.js",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tools/**/*.mjs\" vite.config.ts eslint.config.js",
+    "format": "prettier --config .prettierrc.json --write \"src/**/*.{ts,tsx,css}\" \"tools/**/*.mjs\" vite.config.ts eslint.config.js",
+    "format:check": "prettier --config .prettierrc.json --check \"src/**/*.{ts,tsx,css}\" \"tools/**/*.mjs\" vite.config.ts eslint.config.js",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "licenses:generate": "node tools/licenses.mjs",
