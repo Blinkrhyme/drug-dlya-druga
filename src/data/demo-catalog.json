@@ -1,0 +1,37 @@
+{
+  "products": [
+    { "id": "p1", "sku": "DEMO-001", "name": "Гречка ядрица", "pack": "900 г", "category": "grains", "unitPriceKopecks": 8900 },
+    { "id": "p2", "sku": "DEMO-002", "name": "Молоко 2,5%", "pack": "1 л", "category": "dairy", "unitPriceKopecks": 7900 },
+    { "id": "p3", "sku": "DEMO-003", "name": "Говядина тушёная", "pack": "325 г", "category": "other", "unitPriceKopecks": 19900 },
+    { "id": "p4", "sku": "DEMO-004", "name": "Макароны", "pack": "450 г", "category": "grains", "unitPriceKopecks": 6900 },
+    { "id": "p5", "sku": "DEMO-005", "name": "Яйца С1", "pack": "10 шт.", "category": "other", "unitPriceKopecks": 11900 },
+    { "id": "p6", "sku": "DEMO-006", "name": "Масло подсолнечное", "pack": "1 л", "category": "other", "unitPriceKopecks": 14900 },
+    { "id": "p7", "sku": "DEMO-007", "name": "Рис круглозёрный", "pack": "900 г", "category": "grains", "unitPriceKopecks": 9500 },
+    { "id": "p8", "sku": "DEMO-008", "name": "Яблоки", "pack": "1 кг", "category": "other", "unitPriceKopecks": 12900 }
+  ],
+  "stores": [
+    { "id": "store-1", "city": "Москва", "address": "Демонстрационный адрес: ул. Сосновая, 12", "assemblyEnabled": true, "minimumOrderKopecks": 15000 },
+    { "id": "store-2", "city": "Казань", "address": "Демонстрационный адрес: ул. Тихая, 8", "assemblyEnabled": true, "minimumOrderKopecks": 15000 },
+    { "id": "store-3", "city": "Москва", "address": "Демонстрационный адрес: ул. Полевая, 3", "assemblyEnabled": false, "minimumOrderKopecks": 20000 }
+  ],
+  "stock": [
+    { "storeId": "store-1", "productId": "p1", "unitPriceKopecks": 8900, "availableQuantity": 15, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p2", "unitPriceKopecks": 7900, "availableQuantity": 12, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p3", "unitPriceKopecks": 19900, "availableQuantity": 8, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p4", "unitPriceKopecks": 6900, "availableQuantity": 18, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p5", "unitPriceKopecks": 11900, "availableQuantity": 10, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p6", "unitPriceKopecks": 14900, "availableQuantity": 9, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p7", "unitPriceKopecks": 9500, "availableQuantity": 16, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-1", "productId": "p8", "unitPriceKopecks": 12900, "availableQuantity": 20, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p1", "unitPriceKopecks": 9200, "availableQuantity": 11, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p2", "unitPriceKopecks": 8200, "availableQuantity": 9, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p3", "unitPriceKopecks": 20500, "availableQuantity": 5, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p4", "unitPriceKopecks": 7200, "availableQuantity": 14, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p5", "unitPriceKopecks": 12500, "availableQuantity": 7, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p6", "unitPriceKopecks": 15500, "availableQuantity": 6, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p7", "unitPriceKopecks": 9500, "availableQuantity": 13, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-2", "productId": "p8", "unitPriceKopecks": 12900, "availableQuantity": 17, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-3", "productId": "p1", "unitPriceKopecks": 8900, "availableQuantity": 6, "capturedAt": "2026-11-26T09:00:00Z" },
+    { "storeId": "store-3", "productId": "p2", "unitPriceKopecks": 7900, "availableQuantity": 0, "capturedAt": "2026-11-26T09:00:00Z" }
+  ]
+}
