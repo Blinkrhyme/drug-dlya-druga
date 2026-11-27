@@ -12,6 +12,7 @@ body {
   background: var(--color-canvas);
   color: var(--color-text);
   font: var(--font-md) / 1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 button,
 input,
@@ -61,7 +62,8 @@ h2,
 h3 {
   color: var(--color-ink);
   line-height: 1.2;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 h1 {
   font-size: var(--font-display);
@@ -123,7 +125,7 @@ legend {
 .eyebrow {
   font-size: var(--font-xs);
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--color-primary);
 }

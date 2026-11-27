@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
+import { GroceryScene } from '../../ui/food-art'
 import { useBusiness } from '../../app/business-context'
 import { useApiQuery } from '../../app/use-api-query'
 import { useDemo } from '../../demo/context'
@@ -79,21 +80,24 @@ export function Tour() {
         />
       )}
       {!ui.tourSession ? (
-        <Card className="stack">
-          <Badge tone="success">Около 3–5 минут · пять ролей</Badge>
-          <h2>От заявки до подтверждённого получения</h2>
-          <p>
-            Создадим новую заявку, назначим партнёра, оплатим товары двух корзин, снизим цену
-            молока, соберём и выдадим заказы. Затем проверим отказ повторного кода и отчёт.
-          </p>
-          <Notice tone="warning">
-            Новый тур сбросит текущие демонстрационные операции и выбранные товары.
-          </Notice>
-          <div>
-            <Button disabled={busy} onClick={() => void start()}>
-              Начать тур с чистого состояния
-            </Button>
+        <Card className="illustrated-panel tour-intro">
+          <div className="stack">
+            <Badge tone="success">Около 3–5 минут · пять ролей</Badge>
+            <h2>От заявки до подтверждённого получения</h2>
+            <p>
+              Создадим новую заявку, назначим партнёра, оплатим товары двух корзин, снизим цену
+              молока, соберём и выдадим заказы. Затем проверим отказ повторного кода и отчёт.
+            </p>
+            <Notice tone="warning">
+              Новый тур сбросит текущие демонстрационные операции и выбранные товары.
+            </Notice>
+            <div>
+              <Button disabled={busy} onClick={() => void start()}>
+                Начать тур с чистого состояния
+              </Button>
+            </div>
           </div>
+          <GroceryScene />
         </Card>
       ) : query.loading || !query.data ? (
         <div className="stack">

@@ -1,8 +1,8 @@
-import { formatMoney } from '../../domain/money'
-import { Card } from '../../ui/primitives'
+import { MetricCard } from '../../ui/composites'
 import type { Report } from './report-export'
 
 export function ReportSummary({ data, compact = false }: { data: Report; compact?: boolean }) {
+  const kinds = ['reserved', 'confirmed', 'assembled', 'issued', 'residual'] as const
   const metrics: [string, number, string][] = [
     ['Обещано / зарезервировано', data.promisedKopecks, 'Ожидает подтверждения тестового платежа'],
     ['Платежи подтверждены', data.confirmedKopecks, 'Взносы учтены за конкретными продуктами'],
@@ -21,13 +21,22 @@ export function ReportSummary({ data, compact = false }: { data: Report; compact
   return (
     <div className="metric-grid metric-grid--report">
       {metrics
-        .filter((_, index) => !compact || [1, 3, 4].includes(index))
-        .map(([label, amount, description]) => (
-          <Card key={label} className="metric stack">
-            <h2 className="small">{label}</h2>
-            <span className="money">{formatMoney(amount)}</span>
-            {!compact && <p className="muted small">{description}</p>}
-          </Card>
+        .map(([label, amount, description], index) => ({
+          label,
+          amount,
+          description,
+          kind: kinds[index]!,
+          index,
+        }))
+        .filter(({ index }) => !compact || [1, 3, 4].includes(index))
+        .map(({ label, amount, description, kind }) => (
+          <MetricCard
+            key={label}
+            label={label}
+            amount={amount}
+            description={compact ? undefined : description}
+            kind={kind}
+          />
         ))}
     </div>
   )

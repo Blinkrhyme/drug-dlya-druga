@@ -6,6 +6,9 @@
   --color-canvas: #fff6ea;
   --color-surface: #ffffff;
   --color-subtle: #f8faf6;
+  --color-operations: #f2f5f0;
+  --color-olive: #dceac9;
+  --color-peach: #fae8d5;
   --color-accent: #f28c28;
   --color-warning-bg: #fff0dc;
   --color-warning-text: #7a410b;
@@ -23,7 +26,7 @@
   --font-lg: 1.25rem;
   --font-xl: 1.5rem;
   --font-2xl: 2rem;
-  --font-display: clamp(2rem, 4.5vw, 3.5rem);
+  --font-display: clamp(2.1rem, 4.4vw, 3.75rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -38,10 +41,11 @@
   --radius-card: 1.5rem;
   --radius-large: 2rem;
   --radius-pill: 999px;
-  --shadow-card: 0 4px 20px rgb(5 49 10 / 4%);
+  --shadow-card: 0 5px 22px -12px rgb(5 49 10 / 12%);
+  --shadow-lift: 0 14px 36px -18px rgb(5 49 10 / 22%);
   --shadow-overlay: 0 16px 80px rgb(5 49 10 / 18%);
   --focus-ring: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary);
   --duration: 160ms;
-  --control-height: 2.75rem;
-  --content-width: 88rem;
+  --control-height: 3rem;
+  --content-width: 82rem;
 }

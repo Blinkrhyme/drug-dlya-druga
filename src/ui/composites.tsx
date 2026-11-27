@@ -1,17 +1,18 @@
 import {
   CalendarDays,
   Check,
-  Leaf,
-  Milk,
-  Package,
+  CheckCircle2,
+  MapPin,
+  PackageCheck,
   ShieldCheck,
   ShoppingBasket,
-  Wheat,
+  Wallet,
 } from 'lucide-react'
 import type { Product, PublicBasket, PublicItem } from '../domain/model'
-import { formatMoney, lineTotal } from '../domain/money'
+import { formatMoney, fundingPercent, lineTotal } from '../domain/money'
 import { Badge, Button, Card, Checkbox, Progress, QuantityStepper } from './primitives'
 import { referenceLabel } from './format'
+import { FoodArt } from './food-art'
 
 export function Brand() {
   return (
@@ -39,17 +40,18 @@ export function Brand() {
 export function ProductIllustration({
   category,
   large = false,
+  name = '',
 }: {
   category: Product['category']
   large?: boolean
+  name?: string
 }) {
-  const Icon = category === 'grains' ? Wheat : category === 'dairy' ? Milk : Package
   return (
     <div
       className={`product-illustration product-illustration--${category} ${large ? 'product-illustration--large' : ''}`}
       aria-hidden="true"
     >
-      <Icon size={large ? 64 : 32} strokeWidth={1.35} />
+      <FoodArt name={name} category={category} />
     </div>
   )
 }
@@ -65,8 +67,8 @@ export function ProductCard({
   max?: number
 }) {
   return (
-    <Card className="product-card">
-      <ProductIllustration category={product.category} large />
+    <Card className={`product-card ${quantity > 0 ? 'product-card--selected' : ''}`}>
+      <ProductIllustration name={product.name} category={product.category} large />
       <div>
         <h3>{product.name}</h3>
         <p className="muted small">{product.pack} · Демо-товар</p>
@@ -78,15 +80,45 @@ export function ProductCard({
     </Card>
   )
 }
-export function BasketCard({ basket, onOpen }: { basket: PublicBasket; onOpen: () => void }) {
+export function BasketCard({
+  basket,
+  onOpen,
+  featured = false,
+}: {
+  basket: PublicBasket
+  onOpen: () => void
+  featured?: boolean
+}) {
+  const near = fundingPercent(basket.fundedKopecks, basket.totalKopecks) >= 70
+  const available = basket.items.filter((item) => item.availableQuantity > 0)
   return (
-    <Card className="basket-card">
-      <div className="spread">
-        <div className="basket-art" aria-hidden="true">
-          <ShoppingBasket size={36} strokeWidth={1.4} />
-          <Leaf size={18} />
+    <Card
+      className={`basket-card ${featured ? 'basket-card--featured' : ''} ${near ? 'basket-card--near' : ''}`}
+    >
+      <div className="basket-cover">
+        <div className="spread">
+          <span className="basket-location">
+            <MapPin size={16} aria-hidden="true" />
+            {basket.city}
+          </span>
+          {near && <Badge tone="success">Почти собрана</Badge>}
         </div>
-        <div className="cluster">
+        <div className="basket-still-life" aria-hidden="true">
+          {(available.length ? available : basket.items).slice(0, 3).map((item) => (
+            <FoodArt key={item.id} name={item.name} />
+          ))}
+        </div>
+        <span className="basket-cover-caption">
+          <ShoppingBasket size={16} aria-hidden="true" />
+          Позиций в корзине: {basket.items.length}
+        </span>
+      </div>
+      <div className="basket-body stack">
+        <div>
+          <h3>Корзина №{referenceLabel(basket.id)}</h3>
+          <p className="muted small">Нужные продукты для повседневной жизни</p>
+        </div>
+        <div className="verification-marks">
           {basket.identityVerified && (
             <Badge tone="success">
               <ShieldCheck size={14} aria-hidden="true" /> Личность проверена
@@ -95,44 +127,39 @@ export function BasketCard({ basket, onOpen }: { basket: PublicBasket; onOpen: (
           {basket.needVerified && <Badge tone="success">Потребность подтверждена</Badge>}
           {!basket.identityVerified && !basket.needVerified && <Badge>Без отметки проверки</Badge>}
         </div>
-      </div>
-      <div>
-        <h3>Корзина №{referenceLabel(basket.id)}</h3>
-        <p className="muted">Продуктовая помощь · {basket.city}</p>
-      </div>
-      <ul className="basket-preview" aria-label="Нужные продукты">
-        {basket.items
-          .filter((item) => item.availableQuantity > 0)
-          .slice(0, 3)
-          .map((item) => (
+        <ul className="basket-preview" aria-label="Нужные продукты">
+          {available.slice(0, 3).map((item) => (
             <li key={item.id}>
               <span>{item.name}</span>
               <strong>× {item.availableQuantity}</strong>
             </li>
           ))}
-      </ul>
-      <p className="small">
-        <strong>Нужно ещё {formatMoney(basket.totalKopecks - basket.fundedKopecks)}</strong>
-        <br />
-        <span className="muted">
-          {basket.items.some((item) => item.availableQuantity > 0)
-            ? 'Можно помочь одним продуктом'
-            : 'Товары пока недоступны для выбора'}
-        </span>
-      </p>
-      <Progress funded={basket.fundedKopecks} total={basket.totalKopecks} />
-      <div className="spread">
-        <span className="small muted">
-          <CalendarDays size={16} aria-hidden="true" /> До{' '}
-          {new Intl.DateTimeFormat('ru-RU', {
-            day: 'numeric',
-            month: 'long',
-            timeZone: 'Europe/Moscow',
-          }).format(new Date(basket.deadline))}
-        </span>
-        <Button variant="secondary" onClick={onOpen}>
-          Состав корзины
-        </Button>
+        </ul>
+        <Progress funded={basket.fundedKopecks} total={basket.totalKopecks} />
+        <div className="basket-action spread">
+          <div className="small">
+            <strong>Нужно ещё {formatMoney(basket.totalKopecks - basket.fundedKopecks)}</strong>
+            <br />
+            <span className="muted">
+              {basket.items.some((item) => item.availableQuantity > 0)
+                ? 'Можно помочь одним продуктом'
+                : 'Товары пока недоступны для выбора'}
+            </span>
+          </div>
+          <Button variant={near ? 'primary' : 'secondary'} onClick={onOpen}>
+            Состав корзины
+          </Button>
+        </div>
+        <div className="spread">
+          <span className="small muted">
+            <CalendarDays size={16} aria-hidden="true" /> До{' '}
+            {new Intl.DateTimeFormat('ru-RU', {
+              day: 'numeric',
+              month: 'long',
+              timeZone: 'Europe/Moscow',
+            }).format(new Date(basket.deadline))}
+          </span>
+        </div>
       </div>
     </Card>
   )
@@ -181,7 +208,7 @@ export function ItemRow({
 }
 export function Timeline({ current }: { current: number }) {
   const steps = [
-    ['Тестовый платёж подтверждён', 'Финансирование учтено, товары ещё не выданы'],
+    ['Тестовый платёж подтверждён', 'Средства закреплены за выбранными товарами'],
     ['Заказ собран', 'Состав, наличие и цена проверены'],
     ['Готов к выдаче', 'Получателю доступен тестовый код'],
     ['Получение подтверждено', 'Факт выдачи зафиксирован отдельно'],
@@ -204,5 +231,29 @@ export function Timeline({ current }: { current: number }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+export function MetricCard({
+  label,
+  amount,
+  description,
+  kind = 'reserved',
+}: {
+  label: string
+  amount: number
+  description?: string
+  kind?: 'reserved' | 'confirmed' | 'assembled' | 'issued' | 'residual'
+}) {
+  const Icon = kind === 'issued' ? CheckCircle2 : kind === 'assembled' ? PackageCheck : Wallet
+  return (
+    <Card className="metric stack">
+      <div className={`metric-icon metric-icon--${kind}`}>
+        <Icon size={20} aria-hidden="true" />
+      </div>
+      <h2 className="small">{label}</h2>
+      <span className="money">{formatMoney(amount)}</span>
+      {description && <p className="muted small">{description}</p>}
+    </Card>
   )
 }

@@ -123,42 +123,72 @@ export function Moderation() {
       {!query.data ? (
         <QueryState error={query.error} retry={query.retry} />
       ) : filtered?.length ? (
-        <div className="workspace-grid">
-          {filtered.map((request) => (
-            <Card key={request.id} className="stack">
-              <StatusBadge status={request.status} />
-              <h2>Заявка №{referenceLabel(request.id)}</h2>
-              <p className="muted">
-                {request.city} ·{' '}
-                {formatMoney(
-                  sumMoney(
-                    request.items.map((item) =>
-                      lineTotal(item.product.unitPriceKopecks, item.quantity),
-                    ),
-                  ),
-                )}
-              </p>
-              <Progress
-                total={sumMoney(
-                  request.items.map((item) =>
-                    lineTotal(item.product.unitPriceKopecks, item.quantity),
-                  ),
-                )}
-                funded={sumMoney(
-                  request.items.map((item) =>
-                    lineTotal(item.product.unitPriceKopecks, item.fundedQuantity),
-                  ),
-                )}
-              />
-              <div className="cluster">
-                {request.identityVerified && <Badge tone="success">Личность проверена</Badge>}
-                {request.needVerified && <Badge tone="success">Потребность подтверждена</Badge>}
-              </div>
-              <LinkButton to={`/moderation/${request.id}`} variant="secondary">
-                Рассмотреть заявку
-              </LinkButton>
-            </Card>
-          ))}
+        <div className="data-table-wrap moderation-table">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Заявка</th>
+                <th scope="col">Статус и проверка</th>
+                <th scope="col">Сумма</th>
+                <th scope="col">Ход сбора</th>
+                <th scope="col">Действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((request) => (
+                <tr key={request.id}>
+                  <td data-label="Заявка">
+                    <strong>№{referenceLabel(request.id)}</strong>
+                    <p className="muted small">{request.city}</p>
+                  </td>
+                  <td data-label="Статус и проверка">
+                    <div className="stack">
+                      <StatusBadge status={request.status} />
+                      <div className="verification-marks">
+                        {request.identityVerified && (
+                          <Badge tone="success">Личность проверена</Badge>
+                        )}
+                        {request.needVerified && (
+                          <Badge tone="success">Потребность подтверждена</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="Сумма">
+                    <span className="money">
+                      {formatMoney(
+                        sumMoney(
+                          request.items.map((item) =>
+                            lineTotal(item.product.unitPriceKopecks, item.quantity),
+                          ),
+                        ),
+                      )}
+                    </span>
+                    <p className="muted small">Позиций: {request.items.length}</p>
+                  </td>
+                  <td data-label="Ход сбора">
+                    <Progress
+                      total={sumMoney(
+                        request.items.map((item) =>
+                          lineTotal(item.product.unitPriceKopecks, item.quantity),
+                        ),
+                      )}
+                      funded={sumMoney(
+                        request.items.map((item) =>
+                          lineTotal(item.product.unitPriceKopecks, item.fundedQuantity),
+                        ),
+                      )}
+                    />
+                  </td>
+                  <td data-label="Действие">
+                    <LinkButton to={`/moderation/${request.id}`} variant="outline">
+                      Рассмотреть заявку
+                    </LinkButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : (
         <Card>

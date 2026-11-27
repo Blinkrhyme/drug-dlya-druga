@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Check, Info, Minus, Plus, TriangleAlert, X } from 'lucide-react'
+import { Check, Info, Minus, PackageOpen, Plus, TriangleAlert, X } from 'lucide-react'
 import { formatMoney, fundingPercent } from '../domain/money'
 import './components.css'
 
@@ -271,7 +271,7 @@ export function EmptyState({
   return (
     <div className="empty-state">
       <div className="empty-icon">
-        <Info size={24} aria-hidden="true" />
+        <PackageOpen size={30} aria-hidden="true" />
       </div>
       <h3>{title}</h3>
       <p className="muted">{children}</p>

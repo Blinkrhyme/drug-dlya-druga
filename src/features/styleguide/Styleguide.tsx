@@ -4,7 +4,8 @@ import { catalog } from '../../data/catalog'
 import { sampleBasket } from '../../demo/fixtures'
 import { formatMoney, lineTotal, sumMoney } from '../../domain/money'
 import type { Product, ResidualPolicy } from '../../domain/model'
-import { BasketCard, ItemRow, ProductCard, Timeline } from '../../ui/composites'
+import { BasketCard, ItemRow, MetricCard, ProductCard, Timeline } from '../../ui/composites'
+import { GroceryScene } from '../../ui/food-art'
 import {
   Badge,
   Button,
@@ -188,6 +189,29 @@ export function Styleguide() {
           <span>Все примеры интерактивны. Меняйте значения и проверяйте состояния.</span>
           <Badge>Демо-данные</Badge>
         </div>
+        <section className="guide-modes" aria-label="Два режима одного продукта">
+          <Card className="mode-preview mode-preview--consumer">
+            <span className="eyebrow">Для людей</span>
+            <h2>Выбор, забота, поддержка.</h2>
+            <p className="muted small">
+              Consumer: тёплые поверхности, продукты и понятные действия.
+            </p>
+            <GroceryScene />
+          </Card>
+          <div className="mode-preview mode-preview--operations stack">
+            <span className="eyebrow">Для организаций</span>
+            <h2>Проверка. Исполнение. Результат.</h2>
+            <p className="muted small">
+              Operations: компактные панели, раздельный учёт и читаемые статусы.
+            </p>
+            <MetricCard
+              label="Фактически выдано в демо"
+              amount={0}
+              kind="issued"
+              description="Пример компонента, не финансовый отчёт"
+            />
+          </div>
+        </section>
         <div
           className="guide-live"
           role="status"

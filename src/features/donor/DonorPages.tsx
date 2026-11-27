@@ -7,6 +7,7 @@ import type { AidApplicationPort } from '../../domain/ports'
 import type { PublicBasket } from '../../domain/model'
 import { formatMoney, fundingPercent, lineTotal, sumMoney } from '../../domain/money'
 import { BasketCard, Timeline } from '../../ui/composites'
+import { FoodArt, GroceryScene } from '../../ui/food-art'
 import {
   Badge,
   Button,
@@ -157,11 +158,12 @@ export function Browse() {
 function BasketGrid({ baskets }: { baskets: PublicBasket[] }) {
   const navigate = useNavigate()
   return baskets.length ? (
-    <div className="workspace-grid">
-      {baskets.map((basket) => (
+    <div className="workspace-grid basket-grid">
+      {baskets.map((basket, index) => (
         <BasketCard
           key={basket.id}
           basket={basket}
+          featured={index === 0}
           onOpen={() => navigate(`/baskets/${basket.id}`)}
         />
       ))}
@@ -236,6 +238,9 @@ export function Basket() {
           <div>
             {selected.map(({ item, quantity }) => (
               <div className="detail-line" key={item.id}>
+                <div className="line-art">
+                  <FoodArt name={item.name} />
+                </div>
                 <div className="line-copy">
                   <strong>{item.name}</strong>
                   <span className="muted small">
@@ -489,6 +494,11 @@ export function Help() {
                   .filter(({ line }) => line.requestId === requestId)
                   .map(({ line, item }) => (
                     <div className="detail-line" key={line.itemId}>
+                      {item && (
+                        <div className="line-art">
+                          <FoodArt name={item.name} />
+                        </div>
+                      )}
                       <div className="line-copy">
                         <strong>{item?.name ?? 'Позиция больше недоступна'}</strong>
                         <span className="muted small">
@@ -763,6 +773,24 @@ export function Journey() {
         title="Путь вашей помощи"
         description="Платёж — начало пути. Получение продуктов подтверждается отдельной операцией магазина."
       />
+      <Card className="illustrated-panel journey-highlight">
+        <div className="stack">
+          <span className="eyebrow">У каждой помощи есть продолжение</span>
+          <h2>
+            {current === 3
+              ? 'Ваша поддержка стала продуктами на столе.'
+              : value.paymentStatus === 'confirmed'
+                ? 'Вы выбрали продукты. Помощь уже в пути.'
+                : 'Здесь начинается путь вашей помощи.'}
+          </h2>
+          <p className="muted">
+            {current === 3
+              ? 'Магазин подтвердил получение. Ниже — состав, фактическая выдача и учтённые остатки.'
+              : 'От выбора товаров до подтверждения получения — каждый шаг остаётся в вашей истории.'}
+          </p>
+        </div>
+        <GroceryScene />
+      </Card>
       <Notice tone={value.paymentStatus === 'failed' ? 'warning' : 'success'} live>
         {value.paymentStatus === 'confirmed'
           ? `Тестовый взнос ${formatMoney(value.amountKopecks)} учтён. Настоящего списания не было. Ниже — ход исполнения и отдельно подтверждённая выдача.`
@@ -814,15 +842,51 @@ export function Journey() {
           </p>
           <h3>Остатки</h3>
           {value.residuals.length ? (
-            value.residuals.map((entry, index) => (
-              <p key={index}>
-                {formatMoney(entry.amountKopecks)} · <PolicyLabel policy={entry.policy} />
-                <br />
-                <span className="muted small">
-                  {entry.status === 'processed' ? 'Учтено в демо' : 'Ожидает завершения заказа'}
-                </span>
-              </p>
-            ))
+            <>
+              <div className="residual-summary stack">
+                <p>
+                  <strong>
+                    Обработано:{' '}
+                    {formatMoney(
+                      sumMoney(
+                        value.residuals
+                          .filter((entry) => entry.status === 'processed')
+                          .map((entry) => entry.amountKopecks),
+                      ),
+                    )}
+                  </strong>
+                </p>
+                <p className="small muted">
+                  Ожидает завершения:{' '}
+                  {formatMoney(
+                    sumMoney(
+                      value.residuals
+                        .filter((entry) => entry.status === 'pending')
+                        .map((entry) => entry.amountKopecks),
+                    ),
+                  )}
+                </p>
+                <p className="small">
+                  Правило: <PolicyLabel policy={value.residualPolicy} />
+                </p>
+              </div>
+              <details className="decision-history">
+                <summary>Проводки по товарам: {value.residuals.length}</summary>
+                <div className="stack">
+                  {value.residuals.map((entry, index) => (
+                    <p key={index}>
+                      {formatMoney(entry.amountKopecks)} · <PolicyLabel policy={entry.policy} />
+                      <br />
+                      <span className="muted small">
+                        {entry.status === 'processed'
+                          ? 'Учтено в демо'
+                          : 'Ожидает завершения заказа'}
+                      </span>
+                    </p>
+                  ))}
+                </div>
+              </details>
+            </>
           ) : (
             <p className="muted">Остатков пока нет.</p>
           )}

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
+import { MapPin, ShoppingBasket } from 'lucide-react'
 import { useBusiness } from '../../app/business-context'
 import { unwrap, useApiQuery } from '../../app/use-api-query'
 import type { AidApplicationPort } from '../../domain/ports'
@@ -96,7 +97,13 @@ export function NewRequest() {
         <>
           <div className="workspace-grid">
             {query.data.stores.map((store) => (
-              <Card key={store.id} className="stack">
+              <Card
+                key={store.id}
+                className={`stack store-choice ${storeId === store.id ? 'store-choice--selected' : ''}`}
+              >
+                <div className="store-choice-icon" aria-hidden="true">
+                  <MapPin size={28} strokeWidth={1.5} />
+                </div>
                 <Badge tone={store.assemblyEnabled ? 'success' : 'warning'}>
                   {store.assemblyEnabled ? 'Сборка доступна' : 'Сборка недоступна'}
                 </Badge>
@@ -163,11 +170,12 @@ export function RequestPage({ edit = false }: { edit?: boolean }) {
     <>
       <BackLink to="/requests">К моим заявкам</BackLink>
       <PageHeader
-        title={`Заявка №${referenceLabel(request.id)}`}
+        title={edit ? 'Каталог магазина' : `Заявка №${referenceLabel(request.id)}`}
         description={edit ? undefined : 'Ваши продукты, приоритеты и условия получения.'}
       />
       <div className="cluster">
         <StatusBadge status={request.status} />
+        {edit && <span className="muted small">Заявка №{referenceLabel(request.id)}</span>}
         {request.identityVerified && <Badge tone="success">Личность проверена</Badge>}
         {request.needVerified && <Badge tone="success">Потребность подтверждена</Badge>}
       </div>
@@ -352,7 +360,8 @@ function RequestEditor({
         current={1}
       />
       <Card className="form-stack catalog-tools">
-        <h2>Каталог магазина</h2>
+        <span className="eyebrow">Выбирайте то, что нужно вам</span>
+        <h2>Продукты на каждый день</h2>
         <details className="decision-history">
           <summary>Магазин и условия сборки</summary>
           <Select
@@ -374,22 +383,24 @@ function RequestEditor({
             прежним.
           </p>
         </details>
-        <Field
-          type="search"
-          label="Найти продукт"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Категория продуктов"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-        >
-          <option value="all">Все продукты</option>
-          <option value="grains">Крупы и макароны</option>
-          <option value="dairy">Молочное</option>
-          <option value="other">Другие продукты</option>
-        </Select>
+        <div className="catalog-filters">
+          <Field
+            type="search"
+            label="Найти продукт"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <Select
+            label="Категория продуктов"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="all">Все продукты</option>
+            <option value="grains">Крупы и макароны</option>
+            <option value="dairy">Молочное</option>
+            <option value="other">Другие продукты</option>
+          </Select>
+        </div>
       </Card>
 
       <div className="catalog-grid request-products">
@@ -450,92 +461,123 @@ function RequestEditor({
           hint="Можно получить оплаченную часть при соблюдении минимума магазина."
         />
       </Card>
-      <Card className="stack request-priorities">
-        <h2>Приоритеты и допустимые замены</h2>
-        {items.length ? (
-          items.map((item) => {
-            const product = catalog.products.find((product) => product.id === item.productId)!
-            return (
-              <div className="detail-line" key={item.productId}>
-                <div className="line-copy">
-                  <h3>{product.name}</h3>
-                  <span className="muted small">{product.pack}</span>
+      <div id="request-priorities" className="request-priorities">
+        <Card className="stack">
+          <h2 id="request-priorities-title" tabIndex={-1}>
+            Приоритеты и допустимые замены
+          </h2>
+          {items.length ? (
+            items.map((item) => {
+              const product = catalog.products.find((product) => product.id === item.productId)!
+              return (
+                <div className="detail-line" key={item.productId}>
+                  <div className="line-copy">
+                    <h3>{product.name}</h3>
+                    <span className="muted small">{product.pack}</span>
+                  </div>
+                  <QuantityStepper
+                    label={`В заявке: ${product.name}`}
+                    value={item.quantity}
+                    max={maxQuantity}
+                    onChange={(value) => quantity(item.productId, value)}
+                  />
+                  <Select
+                    label={`Приоритет: ${product.name}`}
+                    value={item.priority}
+                    onChange={(event) =>
+                      setItems((current) =>
+                        current.map((value) =>
+                          value.productId === item.productId
+                            ? { ...value, priority: event.target.value as DraftLine['priority'] }
+                            : value,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="essential">Необходимо</option>
+                    <option value="desirable">Желательно</option>
+                  </Select>
+                  <details className="request-settings">
+                    <summary>
+                      Допустимые замены:{' '}
+                      {item.substituteIds.length ? item.substituteIds.length : 'без замен'}
+                    </summary>
+                    <p className="muted small">
+                      Только явно согласованные товары. Автоматической подмены в демо нет.
+                    </p>
+                    {catalog.products
+                      .filter((other) => other.id !== product.id)
+                      .map((other) => (
+                        <Checkbox
+                          key={other.id}
+                          label={other.name}
+                          checked={item.substituteIds.includes(other.id)}
+                          onChange={(event) => {
+                            const checked = event.target.checked
+                            setItems((current) =>
+                              current.map((value) =>
+                                value.productId === item.productId
+                                  ? {
+                                      ...value,
+                                      substituteIds: checked
+                                        ? [...value.substituteIds, other.id]
+                                        : value.substituteIds.filter((id) => id !== other.id),
+                                    }
+                                  : value,
+                              ),
+                            )
+                          }}
+                        />
+                      ))}
+                  </details>
                 </div>
-                <QuantityStepper
-                  label={`В заявке: ${product.name}`}
-                  value={item.quantity}
-                  max={maxQuantity}
-                  onChange={(value) => quantity(item.productId, value)}
-                />
-                <Select
-                  label={`Приоритет: ${product.name}`}
-                  value={item.priority}
-                  onChange={(event) =>
-                    setItems((current) =>
-                      current.map((value) =>
-                        value.productId === item.productId
-                          ? { ...value, priority: event.target.value as DraftLine['priority'] }
-                          : value,
-                      ),
-                    )
-                  }
-                >
-                  <option value="essential">Необходимо</option>
-                  <option value="desirable">Желательно</option>
-                </Select>
-                <details className="request-settings">
-                  <summary>
-                    Допустимые замены:{' '}
-                    {item.substituteIds.length ? item.substituteIds.length : 'без замен'}
-                  </summary>
-                  <p className="muted small">
-                    Только явно согласованные товары. Автоматической подмены в демо нет.
-                  </p>
-                  {catalog.products
-                    .filter((other) => other.id !== product.id)
-                    .map((other) => (
-                      <Checkbox
-                        key={other.id}
-                        label={other.name}
-                        checked={item.substituteIds.includes(other.id)}
-                        onChange={(event) => {
-                          const checked = event.target.checked
-                          setItems((current) =>
-                            current.map((value) =>
-                              value.productId === item.productId
-                                ? {
-                                    ...value,
-                                    substituteIds: checked
-                                      ? [...value.substituteIds, other.id]
-                                      : value.substituteIds.filter((id) => id !== other.id),
-                                  }
-                                : value,
-                            ),
-                          )
-                        }}
-                      />
-                    ))}
-                </details>
-              </div>
-            )
-          })
-        ) : (
-          <p className="muted">Сначала добавьте продукты из каталога.</p>
-        )}
-        <div className="form-actions">
-          <Button variant="outline" disabled={busy} onClick={() => void save(false)}>
-            Сохранить черновик
-          </Button>
-          <Button disabled={busy || !!submissionHint} onClick={() => void save(true)}>
-            Отправить на проверку
+              )
+            })
+          ) : (
+            <p className="muted">Сначала добавьте продукты из каталога.</p>
+          )}
+          <div className="form-actions">
+            <Button variant="outline" disabled={busy} onClick={() => void save(false)}>
+              Сохранить черновик
+            </Button>
+            <Button disabled={busy || !!submissionHint} onClick={() => void save(true)}>
+              Отправить на проверку
+            </Button>
+          </div>
+          {submissionHint && (
+            <p className="muted small">
+              Отправка станет доступна, когда выполнены условия выше. Черновик можно сохранить
+              сейчас.
+            </p>
+          )}
+        </Card>
+      </div>
+      {unitCount > 0 && (
+        <div
+          className="catalog-summary-bar"
+          role="region"
+          aria-label="Быстрый переход к составу заявки"
+        >
+          <ShoppingBasket size={24} aria-hidden="true" />
+          <div>
+            <strong>{formatMoney(total)}</strong>
+            <span className="small muted">
+              Товаров: {unitCount} · лимит {formatMoney(limit)}
+            </span>
+          </div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              document
+                .getElementById('request-priorities')
+                ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+              document.getElementById('request-priorities-title')?.focus()
+            }}
+          >
+            К составу
           </Button>
         </div>
-        {submissionHint && (
-          <p className="muted small">
-            Отправка станет доступна, когда выполнены условия выше. Черновик можно сохранить сейчас.
-          </p>
-        )}
-      </Card>
+      )}
     </div>
   )
 }

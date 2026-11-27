@@ -51,6 +51,34 @@
 .guide-content {
   min-width: 0;
 }
+.guide-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin-block: var(--space-8);
+}
+.mode-preview {
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+}
+.mode-preview h2 {
+  font-size: var(--font-xl);
+  margin-block: var(--space-3);
+}
+.mode-preview--consumer {
+  background: var(--color-soft);
+}
+.mode-preview--consumer > .grocery-scene {
+  max-height: 12rem;
+}
+.mode-preview--operations {
+  background: var(--color-operations);
+  border: 1px solid var(--color-border);
+}
+.mode-preview--operations > .metric {
+  flex: 1;
+  border-radius: var(--radius-sm);
+}
 .guide-breadcrumb {
   display: flex;
   gap: var(--space-3);
@@ -333,6 +361,9 @@
   }
 }
 @media (max-width: 760px) {
+  .guide-modes {
+    grid-template-columns: 1fr;
+  }
   .guide-layout {
     display: block;
     padding: var(--space-6) var(--space-4);

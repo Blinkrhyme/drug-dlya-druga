@@ -1,5 +1,17 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Suspense, useEffect, type ReactNode } from 'react'
+import {
+  BarChart3,
+  ClipboardList,
+  Clock3,
+  HandHeart,
+  Package,
+  Play,
+  PlusCircle,
+  ScanLine,
+  ShoppingBasket,
+  type LucideIcon,
+} from 'lucide-react'
 import { useDemo, roleLabels } from '../demo/context'
 import { useBusiness } from '../app/business-context'
 import type { Role, ResidualPolicy } from '../domain/model'
@@ -92,10 +104,22 @@ const links: Record<Role, [string, string][]> = {
     ['/store/pickup', 'Выдача'],
   ],
 }
+const navigationIcons: Record<string, LucideIcon> = {
+  '/browse': ShoppingBasket,
+  '/help': HandHeart,
+  '/history': Clock3,
+  '/requests': ClipboardList,
+  '/requests/new': PlusCircle,
+  '/moderation': ClipboardList,
+  '/reports': BarChart3,
+  '/store/orders': Package,
+  '/store/pickup': ScanLine,
+}
 export function Workspace({ children }: { children: ReactNode }) {
   const { role } = useDemo()
   const { ui, actor, patchUI, feedback, clearFeedback, storageWarning, busy } = useBusiness()
   const { pathname } = useLocation()
+  const operations = ['fund', 'partner', 'store'].includes(role) && pathname !== '/tour'
   useEffect(() => {
     clearFeedback()
   }, [pathname, actor.userId, role, clearFeedback])
@@ -145,35 +169,47 @@ export function Workspace({ children }: { children: ReactNode }) {
       <Badge tone="success">{role === 'fund' ? 'Демо-фонд' : 'Демо-партнёр'}</Badge>
     )
   return (
-    <div className="workspace">
+    <div className={`workspace workspace--${operations ? 'operations' : 'consumer'}`}>
       <div className="workspace-toolbar">
+        <span className="workspace-kicker">Рабочий кабинет</span>
         <nav aria-label="Кабинет">
-          {links[role].map(([path, label]) => (
-            <NavLink key={path} to={path} end={path === '/requests'}>
-              {label}
-              {path === '/help' && ui.selection.length > 0 && (
-                <span className="nav-count">
-                  {ui.selection.reduce((sum, line) => sum + line.quantity, 0)}
-                </span>
-              )}
-            </NavLink>
-          ))}
-          <NavLink to="/tour">Тур жюри</NavLink>
+          {links[role].map(([path, label]) => {
+            const Icon = navigationIcons[path]!
+            return (
+              <NavLink key={path} to={path} end={path === '/requests'}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{label}</span>
+                {path === '/help' && ui.selection.length > 0 && (
+                  <span className="nav-count">
+                    {ui.selection.reduce((sum, line) => sum + line.quantity, 0)}
+                  </span>
+                )}
+              </NavLink>
+            )
+          })}
+          <NavLink to="/tour">
+            <Play size={19} aria-hidden="true" />
+            <span>Тур жюри</span>
+          </NavLink>
         </nav>
-        <fieldset disabled={busy}>{selector}</fieldset>
+        <fieldset className="demo-actor" disabled={busy}>
+          {selector}
+        </fieldset>
       </div>
-      {storageWarning && <Notice tone="warning">{storageWarning}</Notice>}
-      {feedback && (
-        <div className="spread feedback" role="status" aria-label="Результат операции">
-          <Notice tone={feedback.error ? 'error' : 'success'}>{feedback.text}</Notice>
-          <Button variant="text" onClick={clearFeedback}>
-            Скрыть сообщение
-          </Button>
-        </div>
-      )}
-      <fieldset className="workspace-content" disabled={busy}>
-        <Suspense fallback={<Notice live>Загружаем экран…</Notice>}>{children}</Suspense>
-      </fieldset>
+      <div className="workspace-body">
+        {storageWarning && <Notice tone="warning">{storageWarning}</Notice>}
+        {feedback && (
+          <div className="spread feedback" role="status" aria-label="Результат операции">
+            <Notice tone={feedback.error ? 'error' : 'success'}>{feedback.text}</Notice>
+            <Button variant="text" onClick={clearFeedback}>
+              Скрыть сообщение
+            </Button>
+          </div>
+        )}
+        <fieldset className="workspace-content" disabled={busy}>
+          <Suspense fallback={<Notice live>Загружаем экран…</Notice>}>{children}</Suspense>
+        </fieldset>
+      </div>
     </div>
   )
 }
